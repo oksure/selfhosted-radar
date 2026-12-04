@@ -312,8 +312,14 @@ def _strip_tags(raw):
 
 
 def _parse_int(s):
-  digits = re.sub(r'[^\d]', '', s or '')
-  return int(digits) if digits else 0
+  # Trending links put an SVG icon before the displayed count. Its attributes
+  # contain digits that must not be treated as part of the count.
+  text = _strip_tags(s)
+  if not re.fullmatch(r'[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+', text):
+    return 0
+  digits = text.replace(',', '')
+  count = int(digits) if len(digits) <= 19 else 0
+  return count if count < 2**63 else 0
 
 
 def _parse_trending_html(page_html, since='daily'):

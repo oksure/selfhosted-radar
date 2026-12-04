@@ -205,8 +205,14 @@ def test_github_trending_parse_and_merge(monkeypatch):
     <h2><a href="/acme/cool-app">acme / cool-app</a></h2>
     <p>Fast self-hosted tool &amp; dashboard</p>
     <span itemprop="programmingLanguage">Go</span>
-    <a href="/acme/cool-app/stargazers">12,345</a>
-    <a href="/acme/cool-app/forks">678</a>
+    <a href="/acme/cool-app/stargazers">
+      <svg viewBox="0 0 16 16"><path d="M1.25 5L7 2"/></svg>
+      <span>12,345</span>
+    </a>
+    <a href="/acme/cool-app/forks">
+      <svg viewBox="0 0 16 16"><path d="M5 7L2 6"/></svg>
+      678
+    </a>
     <span>420 stars today</span>
   </article>'''
   monkeypatch.setattr(S, 'fetch', lambda url, timeout=30: html_doc.encode())
@@ -215,6 +221,7 @@ def test_github_trending_parse_and_merge(monkeypatch):
   assert len(rows) == 1
   r = rows[0]
   assert (r.source, r.external_id, r.stars, r.forks) == ('gh_trending', 'acme/cool-app', 12345, 678)
+  assert r.raw_payload['stars_period'] == 420
   assert 'Fast self-hosted tool & dashboard' in r.description
   assert r.language == 'Go'
   merged = merge(rows)
